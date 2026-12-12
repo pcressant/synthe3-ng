@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: Paquet Linux et tests (make test)
+        run: nix flake check --print-build-logs
+      - name: Extension NVDA (DLL Windows croisée)
+        run: nix build .#nvda-addon --print-build-logs --out-link nvda-result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nvda-addon
+          path: nvda-result/*.nvda-addon

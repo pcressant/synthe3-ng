@@ -9,10 +9,23 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / 'nvda/addon'
+# The VERSION file is the only place the release number is written.
+PLACEHOLDER = b'@VERSION@'
+
+
+def version():
+    return (ROOT / 'VERSION').read_text(encoding='ascii').strip()
+
+
+def substitute(name, content):
+    if name == 'manifest.ini' or name.endswith('.html'):
+        return content.replace(PLACEHOLDER, version().encode('ascii'))
+    return content
 
 
 def manifest():
-    return {key.strip(): json.loads(value.strip()) for line in (ADDON / 'manifest.ini').read_text(encoding='utf-8').splitlines()
+    text = substitute('manifest.ini', (ADDON / 'manifest.ini').read_bytes()).decode('utf-8')
+    return {key.strip(): json.loads(value.strip()) for line in text.splitlines()
             if line.strip() for key, value in [line.split('=', 1)]}
 
 
@@ -38,7 +51,8 @@ def build(dll, output):
     files = {}
     for path in ADDON.rglob('*'):
         if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc':
-            files[path.relative_to(ADDON).as_posix()] = path.read_bytes()
+            name = path.relative_to(ADDON).as_posix()
+            files[name] = substitute(name, path.read_bytes())
     files['synthDrivers/synthe3_ng/bin/synthe3.dll'] = data
     for name in ('LICENSE.md', 'UPSTREAM.md'):
         files[name] = (ROOT / name).read_bytes()

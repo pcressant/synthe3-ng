@@ -53,3 +53,25 @@ ni les sorties de compilation, ni l'historique Git du projet de travail.
 Conserver les crédits, les licences et les ressources historiques. Le dossier
 `docs/reecriture-c.md` décrit les changements et les limites ; les mesures
 archivées sont historiques et ne prétendent pas mesurer toutes les machines.
+
+## Publier une version
+
+Le numéro de version n'est écrit que dans `VERSION`. Les paquets Nix, le
+PKGBUILD (via `pkgver()`) et l'extension NVDA (manifeste et aide, remplis à
+l'empaquetage) le relisent.
+
+1. Modifier `VERSION` et ajouter la section `## [X.Y.Z] - date` en tête de
+   `CHANGELOG.md`.
+2. Valider : `nix flake check` et `nix build .#nvda-addon`.
+3. Committer, puis taguer et pousser :
+
+   ```sh
+   git tag -a vX.Y.Z -m "Synthé3-ng X.Y.Z"
+   git push origin main vX.Y.Z
+   ```
+
+Le workflow `.github/workflows/release.yml` vérifie que le tag correspond à
+`VERSION`, relance les tests, construit l'extension NVDA et un zip Windows x64
+(DLL, `api.h`, programmes de test, licences) puis crée la version GitHub avec
+la section du journal comme notes. `.github/workflows/ci.yml` construit et
+teste chaque poussée sur `main` et chaque demande de fusion.

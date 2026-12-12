@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+
+      - name: Vérifier le tag, VERSION et CHANGELOG.md
+        id: version
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Le tag $GITHUB_REF_NAME ne correspond pas à VERSION ($version)"
+            exit 1
+          fi
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md n'a pas de section [$version]"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Paquet Linux et tests
+        run: nix flake check --print-build-logs
+
+      - name: Extension NVDA et DLL Windows x64
+        run: |
+          nix build .#nvda-addon --print-build-logs --out-link nvda-result
+          nix build .#windows-x64 --print-build-logs --out-link windows-result
+
+      - name: Assembler les fichiers
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir dist
+          cp nvda-result/synthe3-ng-"$VERSION".nvda-addon dist/
+          name="synthe3-ng-$VERSION-windows-x64"
+          cp -rL --no-preserve=mode,timestamps windows-result "$name"
+          zip -r -X "dist/$name.zip" "$name"
+          (cd dist && sha256sum -- * > SHA256SUMS)
+          ls -l dist
+
+      - name: Publier la version GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Synthé3-ng $VERSION" \
+            --notes-file notes.md \
+            --verify-tag

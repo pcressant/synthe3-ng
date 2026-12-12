@@ -8,8 +8,9 @@ Portage, corrections et maintenance de Synthé3-ng : Patrick Cressant.
 
 ## NVDA — Windows x64
 
-La version 0.6.0 fournit une extension pour NVDA 2026.2. Ouvrir le fichier
-`synthe3-ng-0.6.0.nvda-addon` sur Windows, installer, redémarrer NVDA puis choisir
+Chaque version fournit une extension pour NVDA 2026.2, à télécharger sur
+[la page des versions](https://github.com/pcressant/synthe3-ng/releases). Ouvrir le fichier
+`synthe3-ng-<version>.nvda-addon` sur Windows, installer, redémarrer NVDA puis choisir
 **Synthé3-ng — Michel (français)** dans les paramètres Parole.
 Voir [le guide NVDA](docs/nvda.md) pour la construction et les essais.
 **Testé avec succès sur NVDA 26.3 (2026.3) sous Windows 11 26H2**, pendant

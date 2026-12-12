@@ -42,10 +42,16 @@ class PackageTests(unittest.TestCase):
                 self.assertFalse(any('__pycache__' in name or name.endswith('.pyc') for name in names))
                 self.assertEqual(archive.read('synthDrivers/synthe3_ng/bin/synthe3.dll'), dll.read_bytes())
                 self.assertFalse(any(name.startswith('/') or '..' in Path(name).parts for name in names))
+                version = (ROOT / 'VERSION').read_text().strip()
+                for name in ('manifest.ini', 'doc/fr/readme.html', 'doc/en/readme.html'):
+                    text = archive.read(name).decode('utf-8')
+                    self.assertIn(version, text)
+                    self.assertNotIn('@VERSION@', text)
         manifest = builder.manifest()
         self.assertEqual(manifest['url'], 'https://github.com/pcressant/synthe3-ng')
         self.assertEqual(manifest['docFileName'], 'readme.html')
         self.assertEqual(manifest['minimumNVDAVersion'], '2026.2')
+        self.assertEqual(manifest['version'], (ROOT / 'VERSION').read_text().strip())
 
     def test_wrong_architecture_or_old_dll_is_rejected(self):
         for value in (b'', b'MZ', b'not a DLL', pe_fixture()[:256]):
