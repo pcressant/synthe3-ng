@@ -4,6 +4,7 @@ Moteur de synthèse vocale française C11, voix Michel, pour Speech Dispatcher/O
 et extension NVDA sous Windows x64.
 
 Issu de [Synthé3 de Michel Morel, maintenu par Shérab (Sébastien Hinderer)](https://github.com/acceslibreinfo/synthe3). Les algorithmes et données historiques sont conservés ; voir [les crédits et la provenance](UPSTREAM.md) et [les licences](LICENSE.md).
+Portage, corrections et maintenance de Synthé3-ng : Patrick Cressant.
 
 ## NVDA — Windows x64
 
@@ -38,7 +39,8 @@ Pour NixOS et Arch Linux, voir [le guide de packaging](docs/packaging.md).
 
 Un fournisseur [Spiel](https://project-spiel.org) est aussi disponible :
 `make spiel` puis `sudo make install-spiel`, ou `nix build`. Il est démarré à la
-demande par le bus de session. Voir [le fournisseur Spiel](docs/spiel.md).
+demande par le bus de session. **Testé avec succès dans Orca** (branche main,
+support Spiel expérimental) avec libspiel 1.0.1. Voir [le fournisseur Spiel](docs/spiel.md).
 
 ## Architecture et améliorations
 

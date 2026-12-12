@@ -2,6 +2,7 @@
 
 Copyright (C) 1985–2015 Michel MOREL, CRISCO, université de Caen.
 Maintenance du portage libre : Shérab (Sébastien Hinderer).
+Portage, corrections et maintenance de Synthé3-ng : Patrick Cressant.
 Source : https://github.com/acceslibreinfo/synthe3
 
 Le projet amont **Synthé3 est distribué sous la GNU GPL version 2 (GPLv2)** ;

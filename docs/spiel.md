@@ -4,6 +4,12 @@
 GNOME. Synthé3-ng y est disponible sous la forme d’un fournisseur D-Bus,
 `synthe3-ng-spiel`, à côté du module Speech Dispatcher, qui reste inchangé.
 
+**Testé avec succès le 12 décembre 2026** sous NixOS : avec l’outil `spiel` de
+libspiel 1.0.1, puis dans Orca (branche main, compilé avec `-Dspiel=true`,
+lancé par `orca --replace --speech-system=spiel`), voix Michel choisie dans
+les préférences. Le support Spiel d’Orca reste expérimental en amont ; ni
+libspiel ni un Orca avec Spiel ne sont encore fournis par nixpkgs.
+
 ## Construction et installation
 
 ```sh
