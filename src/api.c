@@ -176,6 +176,8 @@ S3TextStream *S3_CALL s3_api_text_create(S3Request *request, S3PreparedCallback 
     stream->text.emit = prepared_emit;
     stream->text.emit_mark = prepared_mark;
     stream->text.stop = text_cancelled;
+    /* NVDA speaks symbols itself; see S3Text.client_symbols. */
+    stream->text.client_symbols = 1;
     return stream;
 }
 int32_t S3_CALL s3_api_text_append(S3TextStream *stream, const char *text, uint32_t length) {

@@ -220,6 +220,22 @@ class NvdaTests(unittest.TestCase):
         self.assertNotEqual(modified, expected)
         self.assertEqual(bytes(self.player.played[len(modified):]), expected)
 
+    def test_hyphen_kept_by_nvda_before_digit_is_not_minus(self):
+        # Symbol level below "all": NVDA keeps the in-word hyphen of
+        # "toto-2.4" for the synthesizer; it must not be read as "moins".
+        self.worker.submit([('text', 'toto-2.4 et porte-monnaie')], Settings())
+        self.done()
+        request = self.native.request()
+        try:
+            expected, _ = self.native.render(request, b'toto 2.4 et porte-monnaie',
+                                             Settings().engine(), [])
+            minus, _ = self.native.render(request, b'toto-2.4 et porte-monnaie',
+                                          Settings().engine(), [])
+        finally:
+            self.native.release(request)
+        self.assertNotEqual(expected, minus)
+        self.assertEqual(bytes(self.player.played), expected)
+
     def test_spelling_uses_common_character_names(self):
         self.worker.submit([('spelling', True), ('text', 'a!'), ('index', 1)], Settings())
         self.done()

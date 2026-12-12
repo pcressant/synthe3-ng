@@ -158,6 +158,8 @@ int s3_text_append(S3Text *chunk, const char *s) {
                            : k < c->source_map_len ? c->source_map[k]
                            : c->source_map_len ? c->source_map[c->source_map_len - 1] + 1 : k;
         unsigned code = s3_text_decode(&p);
+        if (c->client_symbols && code >= '0' && code <= '9' && c->n && c->text[c->n - 1] == '-')
+            c->text[c->n - 1] = ' ';
         const char *name = s3_punct_name(code);
         if (c->spelling) {
             if (c->spelling_started)

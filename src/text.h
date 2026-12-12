@@ -19,6 +19,11 @@ typedef struct {
     int status;
     S3Mark *marks, *last_mark;
     int punctuation, spelling, spelling_started;
+    /* Set when the client already turned the symbols it wants spoken into
+     * words (NVDA). A hyphen it leaves glued before a digit ("toto-2.4") is
+     * then a joiner, never a minus sign: it becomes a space instead of the
+     * engine's "moins". Speech Dispatcher and Spiel leave this at 0. */
+    int client_symbols;
     void *context;
     int (*emit)(void *, const char *, const S3Mark *, size_t);
     int (*emit_mark)(void *, const S3Mark *);

@@ -44,6 +44,21 @@ int main(void) {
     assert(s.chunks == 1 && s.marks == 1 && s.positions[0] == 14);
     s3_text_clear(&c);
 
+    /* Hyphen glued before a digit: kept by default (Speech Dispatcher, Spiel:
+     * the engine says "moins"), a space when the client handles symbols (NVDA). */
+    s = (Sink){0}; c = prepare(&s);
+    assert(!s3_text_append(&c, "toto-2.4 porte-monnaie -3 a - 5"));
+    assert(!s3_text_finish(&c));
+    assert(!strcmp(s.text, "toto-2.4 porte-monnaie -3 a - 5"));
+    s3_text_clear(&c);
+    s = (Sink){0}; c = prepare(&s);
+    c.client_symbols = 1;
+    assert(!s3_text_append(&c, "toto-"));
+    assert(!s3_text_append(&c, "2.4 porte-monnaie -3 a - 5"));
+    assert(!s3_text_finish(&c));
+    assert(!strcmp(s.text, "toto 2.4 porte-monnaie  3 a - 5"));
+    s3_text_clear(&c);
+
     s = (Sink){0}; c = prepare(&s);
     c.spelling = 1;
     assert(!s3_text_append(&c, "a"));

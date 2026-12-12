@@ -134,6 +134,12 @@ class SpielTests(unittest.TestCase):
         self.assertEqual([e[1] for e in events if e[0] == 'word'],
                          ['mal', 'formé', 'sans', 'fin', 'Encore'])
 
+    def test_hyphen_before_digit_still_minus(self):
+        # Only NVDA silences it (client_symbols); Spiel keeps the engine's "moins".
+        glued = self.speak('toto-2.4')[-1]
+        self.assertNotEqual(glued, self.speak('toto 2.4')[-1])
+        self.assertEqual(glued, self.speak('toto moins 2.4')[-1])
+
     def test_plain_text_is_not_parsed_as_ssml(self):
         self.assertNotIn('mark x', '\n'.join(self.speak('a <mark name="x"/> b')))
 
