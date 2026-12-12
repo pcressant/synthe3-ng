@@ -23,6 +23,15 @@ typedef struct {
     int (*emit)(void *, const char *, const S3Mark *, size_t);
     int (*emit_mark)(void *, const S3Mark *);
     int (*stop)(void *);
+    /* Source tracking (optional to read): source[i] is the index of the input
+     * character that produced text[i]. Input characters are counted across
+     * appends from source_next (one per decoded UTF-8 sequence); a non-NULL
+     * source_map translates that count to another index space (e.g. raw SSML
+     * characters). The map is only read during append. */
+    size_t source[241];
+    size_t source_next, source_cursor;
+    const size_t *source_map;
+    size_t source_map_len;
 } S3Text;
 /* Zero-initialize, then set emit/emit_mark and optional stop/context/settings.
  * Append NUL-terminated UTF-8. finish flushes the last fragment; clear releases

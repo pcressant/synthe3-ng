@@ -101,6 +101,17 @@ static void check_preparation(void) {
 }
 int main(void) {
     assert(s3_api_version() == S3_ABI_VERSION);
+    /* Shared calibration: pure, valid before open. */
+    int32_t rate_level = -1, pitch_level = -1;
+    assert(s3_api_levels(0, 0, &rate_level, &pitch_level) == S3_OK);
+    assert(rate_level == 4 && pitch_level == 5);
+    assert(s3_api_levels(-100, -100, &rate_level, &pitch_level) == S3_OK);
+    assert(rate_level == 0 && pitch_level == 0);
+    assert(s3_api_levels(100, 100, &rate_level, &pitch_level) == S3_OK);
+    assert(rate_level == 15 && pitch_level == 15);
+    assert(s3_api_levels(101, 0, &rate_level, &pitch_level) == S3_INVALID);
+    assert(s3_api_levels(0, -101, &rate_level, &pitch_level) == S3_INVALID);
+    assert(s3_api_levels(0, 0, NULL, &pitch_level) == S3_INVALID);
     assert(s3_api_close() == S3_STATE);
     assert(s3_api_open() == S3_OK);
     assert(s3_api_open() == S3_BUSY);

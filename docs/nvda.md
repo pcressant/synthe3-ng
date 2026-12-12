@@ -42,6 +42,8 @@ WAV supplémentaire n’est lancé pendant la parole.
 
 - `_native.py` déclare les signatures ctypes et garde les callbacks en vie.
   L’ABI 2 expose la préparation UTF-8 commune : texte, marques et mode caractère.
+  L’ABI 3 y ajoute la calibration commune de la vitesse et de la hauteur
+  (`s3_api_levels`) : le pilote n’a plus de formule propre.
   Les callbacks Python interviennent seulement à la livraison d’un fragment ou
   d’une marque ; l’annulation pendant les calculs reste une lecture atomique en C.
 - `_worker.py` possède une file et un unique thread persistant. Ce thread dort sur

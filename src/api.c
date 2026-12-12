@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "api.h"
 #include "engine.h"
+#include "levels.h"
 #include "dsp.h"
 #include "text.h"
 #include <stdio.h>
@@ -26,6 +27,14 @@ static int32_t acquire(void) {
     return expected == 0 ? S3_STATE : S3_BUSY;
 }
 uint32_t S3_CALL s3_api_version(void) { return S3_ABI_VERSION; }
+int32_t S3_CALL s3_api_levels(int32_t rate, int32_t pitch, int32_t *rate_level,
+                              int32_t *pitch_level) {
+    if (!rate_level || !pitch_level || rate < -100 || rate > 100 || pitch < -100 || pitch > 100)
+        return S3_INVALID;
+    *rate_level = s3_rate_level(rate);
+    *pitch_level = s3_level(pitch, S3_PITCH_BASE);
+    return S3_OK;
+}
 int32_t S3_CALL s3_api_open(void) {
     int expected = 0;
     if (!atomic_compare_exchange_strong(&state, &expected, 2))

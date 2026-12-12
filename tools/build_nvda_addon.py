@@ -26,9 +26,10 @@ def validate_dll(data):
         valid = False
     if not valid:
         raise ValueError('Expected an x64 PE DLL')
-    for name in ('s3_api_version', 's3_api_text_create', 's3_api_text_append', 's3_api_request_cancel'):
+    for name in ('s3_api_version', 's3_api_levels', 's3_api_text_create', 's3_api_text_append',
+                 's3_api_request_cancel'):
         if name.encode('ascii') + b'\0' not in data:
-            raise ValueError(f'DLL is missing required ABI 2 symbol: {name}')
+            raise ValueError(f'DLL is missing required ABI 3 symbol: {name}')
 
 
 def build(dll, output):

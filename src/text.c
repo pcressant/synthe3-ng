@@ -79,6 +79,7 @@ static void flush(S3Text *c, size_t n) {
         mark->offset -= n;
     c->text[n] = save;
     memmove(c->text, c->text + n, c->n - n);
+    memmove(c->source, c->source + n, (c->n - n) * sizeof(*c->source));
     c->n -= n;
 }
 static void byte(S3Text *c, char ch) {
@@ -93,6 +94,7 @@ static void byte(S3Text *c, char ch) {
             }
         flush(c, end);
     }
+    c->source[c->n] = c->source_cursor;
     c->text[c->n++] = ch;
 }
 unsigned s3_text_decode(const unsigned char **p) {
@@ -151,6 +153,10 @@ int s3_text_append(S3Text *chunk, const char *s) {
             c->status = 1;
             break;
         }
+        size_t k = c->source_next++;
+        c->source_cursor = !c->source_map ? k
+                           : k < c->source_map_len ? c->source_map[k]
+                           : c->source_map_len ? c->source_map[c->source_map_len - 1] + 1 : k;
         unsigned code = s3_text_decode(&p);
         const char *name = s3_punct_name(code);
         if (c->spelling) {

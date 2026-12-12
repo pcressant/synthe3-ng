@@ -41,11 +41,12 @@ Cette commande produit les fichiers dans `build/windows-x64/`. Le support de C11
 et des atomiques d’entiers sans verrou est requis. La compilation native par
 MSVC n’a pas été mise en place.
 
-## Contrat de l’API, version 2
+## Contrat de l’API, version 3
 
 | Opération | Responsabilité |
 | --- | --- |
-| `s3_api_version` | Retourner la version de l’ABI, actuellement 2 |
+| `s3_api_version` | Retourner la version de l’ABI, actuellement 3 |
+| `s3_api_levels` | Convertir vitesse et hauteur (échelle −100..100) en niveaux moteur 0..15 |
 | `s3_api_open` / `s3_api_close` | Initialiser/libérer l’instance unique |
 | `s3_api_request_create` | Allouer un jeton d’annulation pour un énoncé |
 | `s3_api_request_cancel` | Invalider ce jeton depuis un autre thread |
@@ -105,6 +106,14 @@ après un changement de prosodie. Le changement d’épellation exige un tampon 
 L’expansion de ponctuation y reste désactivée pour laisser NVDA la préparer.
 Les signatures historiques de rendu sont conservées ; la version publiée par
 `s3_api_version` passe à 2 pour permettre au pilote de refuser une ancienne DLL.
+
+L’ABI 3 ajoute `s3_api_levels`, la calibration de la vitesse et de la hauteur
+commune aux trois backends (Speech Dispatcher, Spiel, NVDA), définie dans
+`src/levels.c`. Le pilote NVDA lui passe ses pourcentages ramenés à l’échelle
+−100..100 au lieu de refaire le calcul en Python ; les niveaux obtenus sont
+identiques pour toutes les valeurs de NVDA (vérifié par `tests/test_api.py`).
+Fonction pure : sans état, appelable depuis n’importe quel thread, même avant
+`open`. Une DLL d’ABI 2 est refusée par le pilote et par le constructeur du paquet.
 
 ## Rendre et comparer
 

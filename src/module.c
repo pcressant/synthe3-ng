@@ -2,6 +2,8 @@
 #define _POSIX_C_SOURCE 200809L
 #include "dsp.h"
 #include "engine.h"
+#include "levels.h"
+#include "ssml.h"
 #include "text.h"
 #include <ctype.h>
 #include <libxml/parser.h>
@@ -48,18 +50,6 @@ static int poll_input(void) {
     }
     return stopped;
 }
-#ifndef S3_PITCH_BASE
-#define S3_PITCH_BASE 5
-#endif
-static int setting(int value, int base) {
-    return (int)nearbyint(base + value * (value < 0 ? base : 15 - base) / 100.0);
-}
-static int rate_setting(int value) {
-    if (value <= 0)
-        return setting(value, 4);
-    double calibrated = value <= 54 ? value * 80.0 / 54 : 80 + (value - 54) * 20.0 / 46;
-    return (int)nearbyint(4 + calibrated * 11 / 100);
-}
 static void report_mark(const S3Mark *mark) {
     if (stopped)
         return;
@@ -80,7 +70,7 @@ static int render(const char *text, const S3Mark *mark, size_t bytes) {
             report_mark(mark);
         return poll_input();
     }
-    if (s3_render_modulated(text, rate_setting(current.rate), setting(current.pitch, S3_PITCH_BASE),
+    if (s3_render_modulated(text, s3_rate_level(current.rate), s3_level(current.pitch, S3_PITCH_BASE),
                             current.pitch_range, poll_input, &raw,
                   &n))
         return -1;
@@ -139,26 +129,6 @@ static int text(const char *s) {
     s3_text_finish(&c);
     s3_text_clear(&c);
     return c.status;
-}
-static int walk(xmlNode *node, S3Text *chunk) {
-    for (; node && !poll_input(); node = node->next) {
-        int status = 0;
-        if (node->type == XML_TEXT_NODE || node->type == XML_CDATA_SECTION_NODE)
-            status = s3_text_append(chunk, (char *)node->content);
-        else if (node->type == XML_ELEMENT_NODE) {
-            if (!xmlStrcmp(node->name, BAD_CAST "mark")) {
-                xmlChar *name = xmlGetProp(node, BAD_CAST "name");
-                if (name && *name && !strpbrk((char *)name, "\r\n")) {
-                    status = s3_text_mark(chunk, (char *)name);
-                }
-                xmlFree(name);
-            } else
-                status = walk(node->children, chunk);
-        }
-        if (status)
-            return status;
-    }
-    return stopped ? 1 : 0;
 }
 int module_config(const char *file) {
     /* No runtime resources or configurable subprocesses. Reject obsolete options. */
@@ -297,76 +267,11 @@ void module_speak_sync(const char *data, size_t bytes, SPDMessageType type) {
     } else if (!memchr(data, '<', bytes) && !memchr(data, '&', bytes)) {
         status = text(data);
     } else {
-        /* Build the same XML tree incrementally so long Orca messages can be
-         * cancelled during parsing, before producing any audio or marks. */
-        xmlParserCtxt *parser = xmlCreatePushParserCtxt(NULL, NULL, NULL, 0, NULL);
-        xmlDoc *doc = NULL;
-        int error = !parser;
-        if (parser) {
-            xmlCtxtUseOptions(parser, XML_PARSE_NONET | XML_PARSE_NOERROR | XML_PARSE_NOWARNING);
-            error = xmlParseChunk(parser, "<root>", 6, 0);
-            for (size_t i = 0; i < bytes && !error && !poll_input(); i += 4096) {
-                size_t n = bytes - i < 4096 ? bytes - i : 4096;
-                error = xmlParseChunk(parser, data + i, (int)n, 0);
-            }
-            if (!error && !poll_input())
-                error = xmlParseChunk(parser, "</root>", 7, 1);
-            doc = parser->myDoc;
-            parser->myDoc = NULL;
-            xmlFreeParserCtxt(parser);
-        }
-        if (stopped)
-            status = 1;
-        else if (!error && doc && !doc->intSubset && !doc->extSubset) {
-            S3Text chunk = new_text();
-            status = walk(xmlDocGetRootElement(doc)->children, &chunk);
-            if (!status)
-                s3_text_finish(&chunk);
-            if (!status)
-                status = chunk.status;
-            s3_text_clear(&chunk);
-        }
-        else {
-            /* Malformed SSML: strip tags; retain ordinary text. */
-            char *plain = malloc(bytes + 1);
-            if (!plain)
-                status = -1;
-            else {
-                size_t n = 0;
-                size_t tag_start = bytes;
-                char quote = 0;
-                for (size_t i = 0; i < bytes; i++) {
-                    if (!(i & 4095) && poll_input())
-                        break;
-                    char ch = data[i];
-                    if (ch == '<') {
-                        size_t name = i + 1;
-                        if (name < bytes && data[name] == '/')
-                            name++;
-                        tag_start = name < bytes && (isalpha((unsigned char)data[name]) ||
-                                    data[name] == '_' || data[name] == ':' ||
-                                    data[name] == '!' || data[name] == '?') ? n : bytes;
-                        quote = 0;
-                    } else if (tag_start != bytes) {
-                        if (quote) {
-                            if (ch == quote)
-                                quote = 0;
-                        } else if (ch == '"' || ch == '\'')
-                            quote = ch;
-                        else if (ch == '>') {
-                            n = tag_start;
-                            tag_start = bytes;
-                            continue;
-                        }
-                    }
-                    plain[n++] = ch;
-                }
-                plain[n] = 0;
-                status = stopped ? 1 : text(plain);
-                free(plain);
-            }
-        }
-        xmlFreeDoc(doc);
+        S3Text chunk = new_text();
+        status = s3_ssml_feed(&chunk, data, bytes);
+        if (!status)
+            status = s3_text_finish(&chunk);
+        s3_text_clear(&chunk);
     }
     if (closing) {
         active = 0;

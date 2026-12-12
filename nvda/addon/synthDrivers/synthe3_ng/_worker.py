@@ -19,15 +19,10 @@ class Settings:
     inflection: int = 0
 
     def engine(self):
-        rate = 2 * percent(self.rate) - 100
-        if rate <= 0:
-            speed = round(4 + rate * 4 / 100)
-        else:
-            calibrated = rate * 80 / 54 if rate <= 54 else 80 + (rate - 54) * 20 / 46
-            speed = round(4 + calibrated * 11 / 100)
-        pitch = 2 * percent(self.pitch) - 100
-        height = round(5 + pitch * (5 if pitch < 0 else 10) / 100)
-        return speed, height, percent(self.inflection), percent(self.volume) - 100
+        """NVDA percentages on the Speech Dispatcher scale (-100..100) shared by
+        all backends; the DLL turns rate and pitch into engine levels."""
+        return (2 * percent(self.rate) - 100, 2 * percent(self.pitch) - 100,
+                percent(self.inflection), percent(self.volume) - 100)
 
 
 @dataclass

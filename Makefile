@@ -23,15 +23,19 @@ build/dsp.o: src/dsp.c src/dsp.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 build/text.o: src/text.c src/text.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
-build/module.o: src/module.c src/engine.h src/dsp.h src/text.h | build
+build/levels.o: src/levels.c src/levels.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+build/module.o: src/module.c src/engine.h src/dsp.h src/text.h src/ssml.h src/levels.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SPEECHD_CFLAGS) $(XML_CFLAGS) -Isrc/compat -c $< -o $@
-build/libsynthe3.a: build/engine.o build/dsp.o build/text.o
+build/ssml.o: src/ssml.c src/ssml.h src/text.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(XML_CFLAGS) -c $< -o $@
+build/libsynthe3.a: build/engine.o build/dsp.o build/text.o build/levels.o
 	$(AR) rcs $@ $^
-build/sd_synthe3_ng: build/module.o build/engine.o build/dsp.o build/text.o
+build/sd_synthe3_ng: build/module.o build/ssml.o build/levels.o build/engine.o build/dsp.o build/text.o
 	$(CC) $^ $(LDFLAGS) $(SPEECHD_LIBS) $(XML_LIBS) -lm -o $@
 # Historical PCM oracle: retain the pre-adjustment defaults for fingerprint tests.
-build/sd_synthe3_ng_historical: src/module.c src/engine.c src/dsp.c src/text.c src/engine.h src/dsp.h src/text.h src/voice_data.h | build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(SPEECHD_CFLAGS) $(XML_CFLAGS) -Isrc/compat -DS3_OUTPUT_GAIN_DB=0 -DS3_PITCH_BASE=6 src/module.c src/engine.c src/dsp.c src/text.c $(LDFLAGS) $(SPEECHD_LIBS) $(XML_LIBS) -lm -o $@
+build/sd_synthe3_ng_historical: src/module.c src/ssml.c src/ssml.h src/levels.c src/levels.h src/engine.c src/dsp.c src/text.c src/engine.h src/dsp.h src/text.h src/voice_data.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SPEECHD_CFLAGS) $(XML_CFLAGS) -Isrc/compat -DS3_OUTPUT_GAIN_DB=0 -DS3_PITCH_BASE=6 src/module.c src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c $(LDFLAGS) $(SPEECHD_LIBS) $(XML_LIBS) -lm -o $@
 build/check_text: tests/check_text.c build/libsynthe3.a src/text.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $< build/libsynthe3.a $(LDFLAGS) -o $@
 # White-box: includes engine.c to inspect the phonemes.
@@ -60,7 +64,7 @@ sanitize: | build
 	./build/check_text_sanitize
 	$(CC) $(CPPFLAGS) $(CFLAGS) -O1 -fsanitize=address,undefined -Isrc tests/check_engine.c -lm -o build/check_engine_sanitize
 	./build/check_engine_sanitize
-	$(CC) $(CPPFLAGS) $(CFLAGS) -O1 -fsanitize=address,undefined -Isrc tests/check_api.c src/api.c src/engine.c src/dsp.c src/text.c -lm -pthread -o build/check_api_sanitize
+	$(CC) $(CPPFLAGS) $(CFLAGS) -O1 -fsanitize=address,undefined -Isrc tests/check_api.c src/api.c src/levels.c src/engine.c src/dsp.c src/text.c -lm -pthread -o build/check_api_sanitize
 	./build/check_api_sanitize
 # Requires SPEECHD_ADDRESS pointing to an isolated test server. Silent playback.
 SPEECHD_CLIENT_LIBS ?= -L$(shell $(PKG_CONFIG) --variable=libdir speech-dispatcher) -lspeechd
@@ -68,8 +72,8 @@ build/check_speechd: tests/check_speechd.c | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SPEECHD_CFLAGS) $< $(LDFLAGS) $(SPEECHD_CLIENT_LIBS) -pthread -o $@
 
 # DLL and native shared library use separate outputs: never mix target objects.
-API_SOURCES = src/api.c src/engine.c src/dsp.c src/text.c
-API_HEADERS = src/api.h src/engine.h src/dsp.h src/text.h src/voice_data.h
+API_SOURCES = src/api.c src/levels.c src/engine.c src/dsp.c src/text.c
+API_HEADERS = src/api.h src/levels.h src/engine.h src/dsp.h src/text.h src/voice_data.h
 .PHONY: api windows
 api: build/libsynthe3.so build/render_api build/check_api
 build/libsynthe3.so: $(API_SOURCES) $(API_HEADERS) | build

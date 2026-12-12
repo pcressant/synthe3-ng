@@ -19,7 +19,7 @@ def pe_fixture():
     data[128:132] = b'PE\0\0'
     struct.pack_into('<H', data, 132, 0x8664)
     struct.pack_into('<H', data, 150, 0x2000)
-    return bytes(data) + b's3_api_version\0s3_api_text_create\0s3_api_text_append\0s3_api_request_cancel\0'
+    return bytes(data) + b's3_api_version\0s3_api_levels\0s3_api_text_create\0s3_api_text_append\0s3_api_request_cancel\0'
 
 
 class PackageTests(unittest.TestCase):
@@ -51,6 +51,9 @@ class PackageTests(unittest.TestCase):
         for value in (b'', b'MZ', b'not a DLL', pe_fixture()[:256]):
             with self.subTest(value=value[:8]), self.assertRaises(ValueError):
                 builder.validate_dll(value)
+        abi2 = pe_fixture().replace(b's3_api_levels\0', b'')
+        with self.assertRaises(ValueError):
+            builder.validate_dll(abi2)
         data = bytearray(pe_fixture())
         struct.pack_into('<H', data, 132, 0x14C)
         with self.assertRaises(ValueError):

@@ -3,7 +3,7 @@
 import ctypes as C
 from pathlib import Path
 
-ABI_VERSION = 2
+ABI_VERSION = 3
 
 
 class Cancelled(Exception):
@@ -24,6 +24,8 @@ class Native:
         self.dll = C.CDLL(str(path.resolve()))
         signatures = {
             "version": (C.c_uint32, []),
+            "levels": (C.c_int32, [C.c_int32, C.c_int32,
+                                   C.POINTER(C.c_int32), C.POINTER(C.c_int32)]),
             "open": (C.c_int32, []), "close": (C.c_int32, []),
             "request_create": (C.c_void_p, []),
             "request_cancel": (None, [C.c_void_p]),
@@ -71,9 +73,19 @@ class Native:
     def stream(self, request, callback):
         return TextStream(self, request, callback)
 
+    def levels(self, rate, pitch):
+        """Shared calibration: Speech Dispatcher scale -> engine levels 0..15."""
+        rate_level, pitch_level = C.c_int32(), C.c_int32()
+        self.check(self._levels(rate, pitch, C.byref(rate_level), C.byref(pitch_level)))
+        return rate_level.value, pitch_level.value
+
     def render(self, request, text, settings, marks):
+        """settings: (rate, pitch, inflection, volume) on the shared scale."""
+        rate, pitch, inflection, volume = settings
+        rate, pitch = self.levels(rate, pitch)
         pcm, count = C.POINTER(C.c_int16)(), C.c_uint32()
-        self.check(self._render(request, text, len(text), *settings, C.byref(pcm), C.byref(count)))
+        self.check(self._render(request, text, len(text), rate, pitch, inflection, volume,
+                                C.byref(pcm), C.byref(count)))
         positions = []
         previous = 0
         for offset, index in marks:
