@@ -34,6 +34,12 @@ L’installation comprend le module, sa configuration, les crédits et les licen
 
 Pour NixOS et Arch Linux, voir [le guide de packaging](docs/packaging.md).
 
+### Spiel (GNOME)
+
+Un fournisseur [Spiel](https://project-spiel.org) est aussi disponible :
+`make spiel` puis `sudo make install-spiel`, ou `nix build`. Il est démarré à la
+demande par le bus de session. Voir [le fournisseur Spiel](docs/spiel.md).
+
 ## Architecture et améliorations
 
 La branche `nvda` prépare le partage du code entre Linux et une future extension

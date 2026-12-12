@@ -17,7 +17,7 @@
       devShells = each (system:
         let pkgs = nixpkgs.legacyPackages.${system}; in {
           default = pkgs.mkShell {
-            packages = with pkgs; [ gcc gnumake pkg-config speechd libxml2 python3 strace ];
+            packages = with pkgs; [ gcc gnumake pkg-config speechd libxml2 glib dbus python3 strace ];
           };
         });
     };

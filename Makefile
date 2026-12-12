@@ -11,7 +11,9 @@ SPEECHD_CFLAGS ?= -I$(shell $(PKG_CONFIG) --variable=includedir speech-dispatche
 SPEECHD_LIBS ?= -L$(shell $(PKG_CONFIG) --variable=libdir speech-dispatcher) -lspeechd_module
 XML_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags libxml-2.0)
 XML_LIBS ?= $(shell $(PKG_CONFIG) --libs libxml-2.0)
-.PHONY: all core test install clean
+GIO_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags gio-unix-2.0)
+GIO_LIBS ?= $(shell $(PKG_CONFIG) --libs gio-unix-2.0)
+.PHONY: all core test install clean spiel install-spiel
 all: build/sd_synthe3_ng build/libsynthe3.a
 # Portable core: no Speech Dispatcher or XML headers/libraries.
 core: build/libsynthe3.a
@@ -33,6 +35,14 @@ build/libsynthe3.a: build/engine.o build/dsp.o build/text.o build/levels.o
 	$(AR) rcs $@ $^
 build/sd_synthe3_ng: build/module.o build/ssml.o build/levels.o build/engine.o build/dsp.o build/text.o
 	$(CC) $^ $(LDFLAGS) $(SPEECHD_LIBS) $(XML_LIBS) -lm -o $@
+# Spiel provider (optional): GLib/GIO in addition to libxml2.
+spiel: build/synthe3-ng-spiel build/check_spiel
+build/spiel.o: src/spiel.c src/engine.h src/dsp.h src/text.h src/ssml.h src/levels.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GIO_CFLAGS) $(XML_CFLAGS) -c $< -o $@
+build/synthe3-ng-spiel: build/spiel.o build/ssml.o build/levels.o build/engine.o build/dsp.o build/text.o
+	$(CC) $^ $(LDFLAGS) $(GIO_LIBS) $(XML_LIBS) -lm -o $@
+build/check_spiel: tests/check_spiel.c | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GIO_CFLAGS) $< $(LDFLAGS) $(GIO_LIBS) -o $@
 # Historical PCM oracle: retain the pre-adjustment defaults for fingerprint tests.
 build/sd_synthe3_ng_historical: src/module.c src/ssml.c src/ssml.h src/levels.c src/levels.h src/engine.c src/dsp.c src/text.c src/engine.h src/dsp.h src/text.h src/voice_data.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SPEECHD_CFLAGS) $(XML_CFLAGS) -Isrc/compat -DS3_OUTPUT_GAIN_DB=0 -DS3_PITCH_BASE=6 src/module.c src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c $(LDFLAGS) $(SPEECHD_LIBS) $(XML_LIBS) -lm -o $@
@@ -54,6 +64,11 @@ install: all
 	install -m644 upstream/LICENSE-* LICENSE.md $(DESTDIR)$(PREFIX)/share/licenses/synthe3-ng/
 	install -m644 README.md UPSTREAM.md $(DESTDIR)$(PREFIX)/share/doc/synthe3-ng/
 	cp -r docs $(DESTDIR)$(PREFIX)/share/doc/synthe3-ng/
+install-spiel: spiel
+	install -Dm755 build/synthe3-ng-spiel $(DESTDIR)$(PREFIX)/libexec/synthe3-ng/synthe3-ng-spiel
+	install -d $(DESTDIR)$(PREFIX)/share/dbus-1/services
+	sed 's|@LIBEXECDIR@|$(PREFIX)/libexec/synthe3-ng|' config/org.synthe3ng.Speech.Provider.service.in \
+		> $(DESTDIR)$(PREFIX)/share/dbus-1/services/org.synthe3ng.Speech.Provider.service
 clean:
 	rm -rf build
 .PHONY: sanitize
