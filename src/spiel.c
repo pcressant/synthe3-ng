@@ -141,6 +141,14 @@ static void find_sentences(const char *text, gboolean ssml) {
     size_t chars = 0, n = 0, capacity = 16;
     size_t *ends = g_new(size_t, capacity);
     for (const char *p = text; *p;) {
+        if (ssml && p[0] == '<' && p[1] == '?') {
+            /* Processing instruction: ends at the first ?>, quotes included. */
+            const char *end = strstr(p + 2, "?>");
+            end = end ? end + 2 : p + strlen(p);
+            chars += (size_t)g_utf8_strlen(p, end - p);
+            p = end;
+            continue;
+        }
         if (ssml && *p == '<') {
             char quote = 0;
             for (; *p && (quote || *p != '>'); p++) {

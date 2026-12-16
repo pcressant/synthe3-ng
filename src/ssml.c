@@ -45,6 +45,11 @@ static size_t *source_map(const char *data, size_t bytes, size_t *count) {
                 ADVANCE(i + 1);
             }
             ADVANCE(end ? stop_at + 3 : bytes);
+        } else if (left >= 2 && !memcmp(rest, "<?", 2)) {
+            /* A processing instruction ends at the first ?>: quotes inside
+             * are not attribute values. */
+            const char *end = strstr(rest + 2, "?>");
+            ADVANCE(end ? (size_t)(end - data) + 2 : bytes);
         } else if (*rest == '<') {
             char quote = 0;
             size_t j = i + 1;

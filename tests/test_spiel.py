@@ -134,6 +134,16 @@ class SpielTests(unittest.TestCase):
         self.assertEqual([e[1] for e in events if e[0] == 'word'],
                          ['mal', 'formé', 'sans', 'fin', 'Encore'])
 
+    def test_processing_instruction_with_quote(self):
+        # Found by fuzzing: a quote inside <?...?> is not an attribute value;
+        # the instruction ends at the first ?>, and '">' after it is text.
+        text = '<speak><?a "?>">Bonjour le monde.</speak>'
+        events = self.events(text, '-s')
+        self.assertEqual([e[1] for e in events if e[0] == 'word'],
+                         ['Bonjour', 'le', 'monde'])
+        self.assertEqual([e[1] for e in events if e[0] == 'sentence'],
+                         ['Bonjour le monde.'])
+
     def test_hyphen_before_digit_still_minus(self):
         # Only NVDA silences it (client_symbols); Spiel keeps the engine's "moins".
         glued = self.speak('toto-2.4')[-1]
