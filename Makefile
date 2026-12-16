@@ -81,6 +81,35 @@ sanitize: | build
 	./build/check_engine_sanitize
 	$(CC) $(CPPFLAGS) $(CFLAGS) -O1 -fsanitize=address,undefined -Isrc tests/check_api.c src/api.c src/levels.c src/engine.c src/dsp.c src/text.c -lm -pthread -o build/check_api_sanitize
 	./build/check_api_sanitize
+# Coverage-guided fuzzing (clang + libFuzzer + ASan/UBSan). Corpora and crash
+# reproducers stay in build/fuzz. nix develop sets FUZZ_CC to clang. Example:
+#   nix develop --command make fuzz FUZZ_TIME=900 FUZZ_JOBS=2
+FUZZ_CC ?= clang
+FUZZ_TIME ?= 300
+FUZZ_JOBS ?= 1
+FUZZ_TARGETS = render text stream module
+FUZZ_FLAGS = -g -O1 -std=c11 -ffp-contract=off -fsigned-char -fno-sanitize-recover=all \
+	-fsanitize=fuzzer,address,undefined,float-cast-overflow -Isrc
+.PHONY: fuzz fuzz-build
+fuzz-build: $(FUZZ_TARGETS:%=build/fuzz/%)
+build/fuzz/render build/fuzz/stream: build/fuzz/%: tests/libfuzz_%.c src/api.c src/levels.c src/engine.c src/dsp.c src/text.c src/api.h src/levels.h src/engine.h src/dsp.h src/text.h src/voice_data.h
+	@mkdir -p build/fuzz
+	$(FUZZ_CC) $(FUZZ_FLAGS) $< $(API_SOURCES) -lm -o $@
+build/fuzz/text: tests/libfuzz_text.c src/text.c src/text.h
+	@mkdir -p build/fuzz
+	$(FUZZ_CC) $(FUZZ_FLAGS) $< src/text.c -o $@
+build/fuzz/module: tests/libfuzz_module.c src/module.c src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c src/ssml.h src/levels.h src/engine.h src/dsp.h src/text.h src/voice_data.h
+	@mkdir -p build/fuzz
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(SPEECHD_CFLAGS) $(XML_CFLAGS) -Isrc/compat $< src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c $(XML_LIBS) -lm -o $@
+build/fuzz/seeded: tools/fuzz_seeds.py upstream/testSentences.txt
+	python3 tools/fuzz_seeds.py build/fuzz/corpus && touch $@
+fuzz: fuzz-build build/fuzz/seeded
+	for t in $(FUZZ_TARGETS); do \
+		mkdir -p build/fuzz/crashes/$$t; \
+		dict=; case $$t in render) len=244;; module) len=8192; dict=-dict=tests/fuzz_ssml.dict;; *) len=4096;; esac; \
+		./build/fuzz/$$t $$dict -max_len=$$len -max_total_time=$(FUZZ_TIME) -jobs=$(FUZZ_JOBS) -workers=$(FUZZ_JOBS) \
+			-artifact_prefix=build/fuzz/crashes/$$t/ build/fuzz/corpus/$$t || exit 1; \
+	done
 # Requires SPEECHD_ADDRESS pointing to an isolated test server. Silent playback.
 SPEECHD_CLIENT_LIBS ?= -L$(shell $(PKG_CONFIG) --variable=libdir speech-dispatcher) -lspeechd
 build/check_speechd: tests/check_speechd.c | build

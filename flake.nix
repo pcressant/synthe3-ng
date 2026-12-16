@@ -18,6 +18,8 @@
         let pkgs = nixpkgs.legacyPackages.${system}; in {
           default = pkgs.mkShell {
             packages = with pkgs; [ gcc gnumake pkg-config speechd libxml2 glib dbus python3 strace ];
+            # Fuzzing only: kept off PATH so that cc stays gcc for normal builds.
+            FUZZ_CC = "${pkgs.clang}/bin/clang";
           };
         });
     };
