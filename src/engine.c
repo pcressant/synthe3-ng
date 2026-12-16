@@ -48,6 +48,8 @@ static int (*poll_stop)(void);
 static int16_t *pcm;
 static size_t pcm_size, pcm_capacity;
 static int failed;
+/* Length cap reached: synthesis stopped early, the audio so far is kept. */
+static int truncated;
 /* Existing automatic word indices are silent; retain their PCM positions for
  * server bookmarks without changing the phonetic input or diphone arithmetic. */
 static size_t word_bytes[241], word_samples[241], word_count, word_seen;
@@ -924,8 +926,8 @@ static bool traiteUnePeriode() {
         }
         if (pcm_size == pcm_capacity) {
             size_t next = pcm_capacity ? pcm_capacity * 2 : 32768;
-            if (pcm_capacity >= 4000000) {
-                failed = 1;
+            if (pcm_capacity >= 4000000) { /* 400 s at 10 kHz: keep it, stop here */
+                truncated = 1;
                 return false;
             }
             if (next > 4000000)
@@ -1248,11 +1250,15 @@ static int render_core(const char *latin1, int rate, int pitch, int (*stop)(void
     engine_pitch = pitch;
     poll_stop = stop;
     pcm_size = 0;
-    failed = 0;
+    failed = truncated = 0;
     minMajNFois(indexed, alpha);
     graphemePhoneme(alpha, phon);
     if (!poll_stop || !poll_stop())
         traiteTextePhonetique(phon);
+    /* Words never reached are placed at the end of the truncated audio. */
+    if (truncated)
+        while (word_seen < word_count)
+            word_samples[word_seen++] = pcm_size;
     *samples = pcm;
     *count = pcm_size;
     return failed ? -1 : 0;

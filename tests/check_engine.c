@@ -54,5 +54,23 @@ int main(void) {
     expect("f\xeate", "LIIS");
     expect("\xe9'", "I]\\TBS\\");
     puts("engine rules OK");
+
+    /* Over 400 s of speech (¿ is long to say, rate 0 is the slowest): the
+     * audio is cut at the cap instead of failing, words never reached are
+     * placed at the end. */
+    char longest[241];
+    memset(longest, '\xbf', 240);
+    memcpy(longest, "a ", 2);
+    memcpy(longest + 237, " b", 3);
+    for (int range = 0; range <= 100; range += 100) {
+        const int16_t *pcm;
+        size_t count;
+        assert(s3_render_modulated(longest, 0, 7, range, NULL, &pcm, &count) == 0);
+        assert(count == 4000000);
+        for (size_t offset = 1; offset <= 240; offset++)
+            assert(s3_sample_at(offset) >= s3_sample_at(offset - 1));
+        assert(s3_sample_at(238) == count);
+    }
+    puts("engine length cap OK");
     return 0;
 }
