@@ -3,7 +3,7 @@
 # Pour l'AUR, remplacer la source locale par l'archive d'une version publiée (voir docs/packaging.md).
 pkgname=synthe3-ng
 # Le numéro vient du fichier VERSION : pkgver() le relit et makepkg met cette ligne à jour.
-pkgver=0.6.0
+pkgver=0.6.1
 pkgrel=1
 pkgdesc='Moteur vocal français Michel en C pour Speech Dispatcher'
 url='https://github.com/pcressant/synthe3-ng'

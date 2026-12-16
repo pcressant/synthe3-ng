@@ -3,6 +3,22 @@
 Le numéro de version est écrit dans le seul fichier `VERSION`. La section
 correspondante de ce journal sert de notes à la publication GitHub.
 
+## [0.6.1] - 2026-12-16
+
+### Corrections
+- Un texte dont la lecture dépasserait 400 secondes (par exemple une longue
+  suite de « ¿ » à la vitesse la plus lente) n'est plus perdu en entier : la
+  lecture s'arrête à 400 secondes et la suite de l'énoncé est lue normalement.
+  Avant, NVDA abandonnait tout le reste de l'énoncé et Orca arrêtait le message.
+- Spiel : les positions des mots et des phrases restent justes après une
+  instruction `<?…?>` contenant un guillemet ; elles étaient décalées et
+  pouvaient dépasser la fin du texte.
+
+### Tests
+- Fuzzing guidé par la couverture (libFuzzer, AddressSanitizer, UBSan) du
+  texte, du moteur, du module Speech Dispatcher, du chemin complet de NVDA et
+  de Spiel : `make fuzz`. Les deux corrections ci-dessus en sont issues.
+
 ## [0.6.0] - 2026-12-12
 
 ### Ajouts
