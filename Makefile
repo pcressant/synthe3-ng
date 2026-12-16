@@ -87,12 +87,12 @@ sanitize: | build
 FUZZ_CC ?= clang
 FUZZ_TIME ?= 300
 FUZZ_JOBS ?= 1
-FUZZ_TARGETS = render text stream module
+FUZZ_TARGETS = render text stream module nvda spiel
 FUZZ_FLAGS = -g -O1 -std=c11 -ffp-contract=off -fsigned-char -fno-sanitize-recover=all \
 	-fsanitize=fuzzer,address,undefined,float-cast-overflow -Isrc
 .PHONY: fuzz fuzz-build
 fuzz-build: $(FUZZ_TARGETS:%=build/fuzz/%)
-build/fuzz/render build/fuzz/stream: build/fuzz/%: tests/libfuzz_%.c src/api.c src/levels.c src/engine.c src/dsp.c src/text.c src/api.h src/levels.h src/engine.h src/dsp.h src/text.h src/voice_data.h
+build/fuzz/render build/fuzz/stream build/fuzz/nvda: build/fuzz/%: tests/libfuzz_%.c src/api.c src/levels.c src/engine.c src/dsp.c src/text.c src/api.h src/levels.h src/engine.h src/dsp.h src/text.h src/voice_data.h
 	@mkdir -p build/fuzz
 	$(FUZZ_CC) $(FUZZ_FLAGS) $< $(API_SOURCES) -lm -o $@
 build/fuzz/text: tests/libfuzz_text.c src/text.c src/text.h
@@ -101,12 +101,15 @@ build/fuzz/text: tests/libfuzz_text.c src/text.c src/text.h
 build/fuzz/module: tests/libfuzz_module.c src/module.c src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c src/ssml.h src/levels.h src/engine.h src/dsp.h src/text.h src/voice_data.h
 	@mkdir -p build/fuzz
 	$(FUZZ_CC) $(FUZZ_FLAGS) $(SPEECHD_CFLAGS) $(XML_CFLAGS) -Isrc/compat $< src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c $(XML_LIBS) -lm -o $@
+build/fuzz/spiel: tests/libfuzz_spiel.c src/spiel.c src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c src/ssml.h src/levels.h src/engine.h src/dsp.h src/text.h src/voice_data.h
+	@mkdir -p build/fuzz
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(GIO_CFLAGS) $(XML_CFLAGS) $< src/ssml.c src/levels.c src/engine.c src/dsp.c src/text.c $(GIO_LIBS) $(XML_LIBS) -lm -o $@
 build/fuzz/seeded: tools/fuzz_seeds.py upstream/testSentences.txt
 	python3 tools/fuzz_seeds.py build/fuzz/corpus && touch $@
 fuzz: fuzz-build build/fuzz/seeded
 	for t in $(FUZZ_TARGETS); do \
 		mkdir -p build/fuzz/crashes/$$t; \
-		dict=; case $$t in render) len=244;; module) len=8192; dict=-dict=tests/fuzz_ssml.dict;; *) len=4096;; esac; \
+		dict=; case $$t in render) len=244;; nvda) len=1024;; module|spiel) len=8192; dict=-dict=tests/fuzz_ssml.dict;; *) len=4096;; esac; \
 		./build/fuzz/$$t $$dict -max_len=$$len -max_total_time=$(FUZZ_TIME) -jobs=$(FUZZ_JOBS) -workers=$(FUZZ_JOBS) \
 			-artifact_prefix=build/fuzz/crashes/$$t/ build/fuzz/corpus/$$t || exit 1; \
 	done
