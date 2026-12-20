@@ -3,7 +3,7 @@
 Moteur de synthèse vocale française C11, voix Michel, pour Speech Dispatcher/Orca
 et extension NVDA sous Windows x64.
 
-Issu de [Synthé3 de Michel Morel, maintenu par Shérab (Sébastien Hinderer)](https://github.com/acceslibreinfo/synthe3). Les algorithmes et données historiques sont conservés ; voir [les crédits et la provenance](UPSTREAM.md) et [les licences](LICENSE.md).
+Issu de [Synthé3 de Michel Morel, maintenu par Shérab (Sébastien Hinderer)](https://github.com/acceslibreinfo/synthe3). Les algorithmes et données historiques sont conservés ; voir [les crédits et la provenance](UPSTREAM.fr.md) et [les licences](LICENSE.md).
 Portage, corrections et maintenance de Synthé3-ng : Patrick Cressant.
 
 ## NVDA — Windows x64

@@ -38,7 +38,7 @@ class PackageTests(unittest.TestCase):
                     'synthDrivers/synthe3_ng/_worker.py', 'synthDrivers/synthe3_ng/_native.py',
                     'synthDrivers/synthe3_ng/bin/synthe3.dll', 'doc/fr/readme.html',
                     'doc/en/readme.html', 'licenses/LICENSE-GPL', 'licenses/LICENSE-LGPL',
-                    'LICENSE.md', 'UPSTREAM.md'}, names)
+                    'LICENSE.md', 'UPSTREAM.md', 'UPSTREAM.fr.md'}, names)
                 self.assertFalse(any('__pycache__' in name or name.endswith('.pyc') for name in names))
                 self.assertEqual(archive.read('synthDrivers/synthe3_ng/bin/synthe3.dll'), dll.read_bytes())
                 self.assertFalse(any(name.startswith('/') or '..' in Path(name).parts for name in names))

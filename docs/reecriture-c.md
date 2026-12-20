@@ -598,5 +598,5 @@ le copyright et la licence LGPL-2.1-or-later. Le DSP et le module portent
 GPL-2.0-or-later. Les licences historiques sont conservées dans `upstream` ;
 le projet source n’indique pas de licence distincte pour les données vocales.
 
-Voir [UPSTREAM.md](../UPSTREAM.md) pour la correspondance des fichiers et
-[UPSTREAM.md](../UPSTREAM.md) pour la provenance générale du dépôt.
+Voir [UPSTREAM.fr.md](../UPSTREAM.fr.md) pour la correspondance des fichiers et
+[UPSTREAM.fr.md](../UPSTREAM.fr.md) pour la provenance générale du dépôt.

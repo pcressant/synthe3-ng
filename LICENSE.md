@@ -17,4 +17,4 @@ Les mentions propres aux fichiers et les crédits historiques sont conservés :
 
 Le pilote NVDA (`nvda/addon/synthDrivers/synthe3_ng/`) est distribué sous GPL-2.0-or-later.
 
-Les nouveaux fichiers de packaging de cette extraction sont distribués sous GPL-2.0-or-later. Les mentions des fichiers d’origine restent applicables. Voir [UPSTREAM.md](UPSTREAM.md).
+Les nouveaux fichiers de packaging de cette extraction sont distribués sous GPL-2.0-or-later. Les mentions des fichiers d’origine restent applicables. Voir [UPSTREAM.fr.md](UPSTREAM.fr.md).

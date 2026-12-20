@@ -23,7 +23,7 @@ in cross.stdenv.mkDerivation {
     cp build/windows-x64/*.dll build/windows-x64/*.exe $out/bin/
     cp src/api.h $out/include/
     cp LICENSE.md upstream/LICENSE-* $out/share/licenses/synthe3-ng/
-    cp UPSTREAM.md $out/share/doc/synthe3-ng/
+    cp UPSTREAM.md UPSTREAM.fr.md $out/share/doc/synthe3-ng/
     cp docs/windows-api.md $out/share/doc/synthe3-ng/
     runHook postInstall
   '';

@@ -62,7 +62,7 @@ install: all
 	install -Dm644 config/synthe3_ng.conf $(DESTDIR)$(SYSCONFDIR)/speech-dispatcher/modules/synthe3_ng.conf
 	install -d $(DESTDIR)$(PREFIX)/share/licenses/synthe3-ng $(DESTDIR)$(PREFIX)/share/doc/synthe3-ng
 	install -m644 upstream/LICENSE-* LICENSE.md $(DESTDIR)$(PREFIX)/share/licenses/synthe3-ng/
-	install -m644 README.md UPSTREAM.md $(DESTDIR)$(PREFIX)/share/doc/synthe3-ng/
+	install -m644 README.md UPSTREAM.md UPSTREAM.fr.md $(DESTDIR)$(PREFIX)/share/doc/synthe3-ng/
 	cp -r docs $(DESTDIR)$(PREFIX)/share/doc/synthe3-ng/
 install-spiel: spiel
 	install -Dm755 build/synthe3-ng-spiel $(DESTDIR)$(PREFIX)/libexec/synthe3-ng/synthe3-ng-spiel

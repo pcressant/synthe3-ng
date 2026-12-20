@@ -54,7 +54,7 @@ def build(dll, output):
             name = path.relative_to(ADDON).as_posix()
             files[name] = substitute(name, path.read_bytes())
     files['synthDrivers/synthe3_ng/bin/synthe3.dll'] = data
-    for name in ('LICENSE.md', 'UPSTREAM.md'):
+    for name in ('LICENSE.md', 'UPSTREAM.md', 'UPSTREAM.fr.md'):
         files[name] = (ROOT / name).read_bytes()
     for path in (ROOT / 'upstream').glob('LICENSE-*'):
         files['licenses/' + path.name] = path.read_bytes()
