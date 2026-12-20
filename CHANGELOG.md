@@ -3,6 +3,17 @@
 Le numéro de version est écrit dans le seul fichier `VERSION`. La section
 correspondante de ce journal sert de notes à la publication GitHub.
 
+## [0.6.2] - 2026-12-20
+
+### Documentation
+- Le manifeste de l'extension NVDA est bilingue : résumé et description en
+  français et en anglais, pour la fiche de l'Add-on Store et le public
+  international.
+- La provenance du moteur est désormais bilingue : `UPSTREAM.md` en anglais
+  et `UPSTREAM.fr.md` en français (ancien `UPSTREAM.md` renommé). Les deux
+  fichiers sont embarqués dans le paquet NVDA et installés avec la
+  documentation.
+
 ## [0.6.1] - 2026-12-16
 
 ### Corrections
